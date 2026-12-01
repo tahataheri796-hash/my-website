@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>محاسبه‌گر اشتراک</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#f4f6fb;color:#172033;font-family:Tahoma,Arial,sans-serif}
+  main{max-width:560px;margin:28px auto;padding:18px}
+  .card{background:#fff;border-radius:20px;padding:24px;box-shadow:0 8px 28px #15213a12}
+  h1{font-size:25px;margin:0 0 8px}
+  .sub{color:#65718a;line-height:1.9;margin:0 0 24px}
+  label{display:block;font-weight:700;margin:18px 0 10px}
+  input[type=text]{width:100%;padding:14px;border:1px solid #dce2ed;border-radius:12px;font:inherit}
+  .row{display:flex;justify-content:space-between;align-items:center;color:#5d6b85;margin:8px 0}
+  input[type=range]{width:100%;accent-color:#2878e8}
+  output{display:inline-block;min-width:76px;text-align:center;background:#edf4ff;color:#1764c5;padding:9px 12px;border-radius:10px;font-weight:700}
+  .pricebox{background:#f7f9fd;border-radius:14px;padding:16px;margin-top:22px}
+  .line{display:flex;justify-content:space-between;margin:9px 0;color:#58657d}
+  .total{border-top:1px solid #dfe5ef;padding-top:14px;margin-top:14px;font-size:19px;font-weight:700;color:#172033}
+  button{width:100%;border:0;border-radius:12px;padding:15px;margin-top:18px;background:#176fe5;color:white;font:700 16px Tahoma;cursor:pointer}
+  .note{font-size:12px;line-height:1.9;color:#7a8497;margin-top:16px}
+</style>
+</head>
+<body>
+<main>
+<section class="card">
+  <h1>محاسبه قیمت اشتراک</h1>
+  <p class="sub">مدت و حجم موردنظر را انتخاب کن تا قیمت به‌صورت خودکار محاسبه شود.</p>
+
+  <label for="service">نام سرویس (اختیاری)</label>
+  <input id="service" type="text" placeholder="مثلاً اشتراک یک‌ماهه">
+
+  <label for="days">مدت اشتراک</label>
+  <div class="row"><span>۱ تا ۶۰ روز</span><output id="daysOut">۱ روز</output></div>
+  <input id="days" type="range" min="1" max="60" value="1">
+
+  <label for="volume">حجم اینترنت</label>
+  <div class="row"><span>۱ تا ۲۰۰ گیگابایت</span><output id="volumeOut">۱ گیگابایت</output></div>
+  <input id="volume" type="range" min="1" max="200" value="1">
+
+  <div class="pricebox">
+    <div class="line"><span>هزینه مدت</span><strong id="dayCost">۱٬۰۰۰ تومان</strong></div>
+    <div class="line"><span>هزینه حجم</span><strong id="volumeCost">۴٬۰۰۰ تومان</strong></div>
+    <div class="line total"><span>مبلغ کل</span><strong id="total">۵٬۰۰۰ تومان</strong></div>
+  </div>
+  <button id="copyBtn">کپی جزئیات سفارش</button>
+  <p class="note">نمونه آزمایشی است. نرخ‌ها قابل تغییرند و این صفحه به‌تنهایی پرداخت یا ساخت کانفیگ انجام نمی‌دهد. پیش از ارائه سرویس واقعی، امنیت، قوانین محل فعالیت و شرایط ارائه‌دهنده سرور را بررسی کن.</p>
+</section>
+</main>
+<script>
+const days=document.getElementById('days'), volume=document.getElementById('volume');
+const money=n=>new Intl.NumberFormat('fa-IR').format(n)+' تومان';
+function update(){
+ const d=+days.value, v=+volume.value, dc=d*1000, vc=v*4000;
+ document.getElementById('daysOut').textContent=new Intl.NumberFormat('fa-IR').format(d)+' روز';
+ document.getElementById('volumeOut').textContent=new Intl.NumberFormat('fa-IR').format(v)+' گیگابایت';
+ document.getElementById('dayCost').textContent=money(dc);
+ document.getElementById('volumeCost').textContent=money(vc);
+ document.getElementById('total').textContent=money(dc+vc);
+}
+days.addEventListener('input',update); volume.addEventListener('input',update); update();
+document.getElementById('copyBtn').addEventListener('click',async()=>{
+ const name=document.getElementById('service').value.trim()||'بدون نام';
+ const d=+days.value,v=+volume.value,total=d*1000+v*4000;
+ const text=`درخواست سفارش\nنام سرویس: ${name}\nمدت: ${d} روز\nحجم: ${v} گیگابایت\nمبلغ نمونه: ${new Intl.NumberFormat('fa-IR').format(total)} تومان`;
+ try{await navigator.clipboard.writeText(text); alert('جزئیات سفارش کپی شد.');}
+ catch(e){prompt('متن سفارش را کپی کن:',text);}
+});
+</script>
+</body>
+</html>
